@@ -12,3 +12,6 @@ __pycache__/
 *.pem
 *.key
 .cloud-data/
+
+# Public documentation screenshots
+!docs/images/*.png
