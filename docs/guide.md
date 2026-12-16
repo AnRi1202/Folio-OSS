@@ -1,6 +1,6 @@
 # Folio の使い方
 
-[README に戻る](../README.md)
+**日本語** · [English](guide.en.md) · [README に戻る](../README.md)
 
 ## データの保存先と外部通信
 
