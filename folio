@@ -1,0 +1,4 @@
+#!/bin/sh
+# 前面で Folio を起動し、ssh で繋いだ別の機器のブラウザに貼れる URL を表示する（Ctrl-C で終了）。
+# 常駐サービス（127.0.0.1:8765）とは別プロセス・別ポート。LAN 側 IP にだけ bind し、平文 HTTP。
+cd "$(dirname "$(readlink -f "$0")")" && exec ./start.sh --lan --port "${FOLIO_PORT:-8766}" "$@"

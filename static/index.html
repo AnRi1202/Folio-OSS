@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio | フォリオ</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="top">
+  <button id="toggleSide" class="icon" title="サイドバー"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <span class="brand"><img src="/favicon.svg" alt="" width="28" height="28"><span class="brand-name">Folio <small>フォリオ</small></span></span>
+  <div id="tabs" role="tablist"><button class="tab active" data-tab="library" role="tab">ライブラリ</button></div>
+  <div class="search"><input id="q" type="search" placeholder="検索（タイトル・著者・タグ・全文）" autocomplete="off"><button id="searchWeb" type="button" title="入力した語句をDuckDuckGoで検索し、右パネルに表示" aria-label="Web検索">Web</button></div>
+  <span id="aiStatus" class="pill" title="AI接続先">AI 未設定</span>
+  <button id="togglePanel" class="icon" title="右パネルを開閉"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+  <button id="help" class="icon help-button" title="使い方" aria-label="使い方">?</button>
+  <button id="settings" class="icon" title="設定">⚙</button>
+</header>
+<div id="activity" role="status"></div>
+
+<div id="body">
+  <nav id="side">
+    <div class="side-actions">
+      <label class="btn primary">PDFを追加<input id="importFiles" type="file" accept="application/pdf" multiple hidden></label>
+      <button id="addId" class="btn">DOI / arXiv / URL</button>
+      <button id="addSummary" class="btn" title="PDFは保存せず、AIの要約と書誌だけを残します">URLから要約だけ</button>
+    </div>
+    <h3><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5v14M8 5v14M12 5v14M16 5l4 13"/></svg> ライブラリ</h3>
+    <ul class="nav" id="views">
+      <li data-view="all" class="active"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5v14M8 5v14M12 5v14M16 5l4 13"/></svg> すべて <span class="count" id="countAll"></span></li>
+      <li data-view="recent"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 最近開いた</li>
+      <li data-view="graph"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.5 6.6l7-1.2M7.5 9l7.8 7.2M18 7.5l-.8 8"/></svg> 引用マップ</li>
+      <li data-view="people"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg> 著者・教授・研究室</li>
+      <li data-view="wanted"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> 取得待ち <span class="count" id="countWanted"></span></li>
+      <li data-view="venues"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9l9-6 9 6M4 10h16M5 20h14M3 22h18M6 10v10M10 10v10M14 10v10M18 10v10"/></svg> 学会検索</li>
+      <li data-view="unfiled"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16l2 9v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/><path d="M2 14h6l2 3h4l2-3h6"/></svg> 未分類</li>
+      <li data-view="vocab"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg> 単語帳 <span class="count" id="countVocab"></span></li>
+      <li data-view="trash"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M10 3h4l1 4H9zM6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg> ゴミ箱 <span class="count" id="countTrash"></span></li>
+    </ul>
+    <h3><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 分野</h3>
+    <ul class="nav" id="collections"></ul>
+    <h3><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12V4h8l9 9-7 7z"/><circle cx="7.5" cy="8.5" r="1"/></svg> タグ</h3>
+    <div id="tagCloud" class="chips"></div>
+    <h3><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg> 著者で論文を絞り込む</h3>
+    <input id="authorFilter" class="small" placeholder="著者を絞り込み">
+    <ul class="nav" id="authors"></ul>
+  </nav>
+  <div id="side-resizer" role="separator" aria-label="左サイドバーの幅を変更" aria-orientation="vertical" tabindex="0" title="ドラッグで左サイドバーの幅を変更"></div>
+
+  <main id="center">
+    <section id="libraryView">
+      <div class="toolbar">
+        <h2 id="viewTitle">すべて</h2><span id="viewCount" class="muted"></span>
+        <span class="spacer"></span>
+        <button id="splitGraph" class="btn" title="引用マップを一覧の右に並べて表示"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.5 6.6l7-1.2M7.5 9l7.8 7.2M18 7.5l-.8 8"/></svg> 引用マップを並べる</button>
+        <button id="exportBib" class="btn">BibTeX</button>
+      </div>
+      <div class="bulk-toolbar" role="group" aria-label="論文の一括選択">
+        <button id="selectAllItems" class="btn small" type="button">表示中をすべて選択</button>
+        <span id="selectionCount" class="muted" aria-live="polite">0件選択</span>
+        <button id="clearSelection" class="btn small" type="button" disabled>選択解除</button>
+        <button id="bulkTrash" class="btn small" type="button" disabled>ゴミ箱へ移動</button>
+      </div>
+      <div id="dropHint" class="empty" hidden>
+        <b>PDFをここにドロップ</b>
+        <p>容量の上限なし。ファイルはこのマシンの <code id="dataDir"></code> に保存されます。</p>
+        <p class="muted">Zoteroからの移行: <code>./start.sh --zotero ~/Zotero</code></p>
+      </div>
+      <table id="items">
+        <thead><tr><th data-sort="title">タイトル</th><th data-sort="authors">著者</th><th data-sort="year">年</th><th data-sort="venue">掲載先</th><th data-sort="cited_by" title="被引用数（情報タブで取得）">被引用数</th><th data-sort="added">追加</th><th data-column="file" title="PDFファイルの有無">PDFの有無</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="fulltext" hidden><h3>本文の一致</h3><ul></ul></div>
+    </section>
+    <section id="readerView" hidden></section>
+    <section id="vocabView" hidden></section>
+    <section id="graphView" hidden></section>
+    <section id="peopleView" hidden></section>
+    <section id="venuesView" hidden></section>
+    <section id="wantedView" hidden></section>
+  </main>
+
+  <div id="resizer" title="ドラッグで幅を変更"></div>
+
+  <aside id="panel">
+    <div class="ptabs" role="tablist">
+      <button data-p="ai"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14z"/><path d="M5 14l.7 2L8 16.7l-2.3.7L5 20l-.7-2.6L2 16.7 4.3 16z"/></svg>AI</button>
+      <button data-p="web"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Web検索</button>
+      <button data-p="paper-graph"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.5 6.6l7-1.2M7.5 9l7.8 7.2M18 7.5l-.8 8"/></svg>引用マップ</button>
+      <button data-p="info" class="active"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>情報</button>
+      <button data-p="related"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg>関連</button>
+      <button data-p="refs"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h6"/></svg>参考文献</button>
+      <button data-p="annots"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg>注釈</button>
+      <button data-p="notes"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>ノート</button>
+      <button data-p="words"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h10a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M16 6h4v14H8M8 8h4M10 6v4M8 13h4"/></svg>単語</button>
+      <button data-p="tools"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5a5 5 0 0 0-6.1 6.2l-4.7 4.7a2.1 2.1 0 1 0 3 3l4.7-4.7a5 5 0 0 0 6.2-6.1l-3 3-2.6-2.6z"/></svg>ツール</button>
+    </div>
+    <div class="pbody">
+      <div data-p="web" class="pane">
+        <form id="webSearch" class="row" role="search" aria-label="Web検索">
+          <input id="webQuery" type="search" placeholder="Webを検索" aria-label="Webの検索語" autocomplete="off">
+          <button class="btn primary small" type="submit">検索</button>
+        </form>
+        <p class="hint">検索時に検索語だけをDuckDuckGoに送ります。</p>
+        <div id="webStatus" class="row wrap muted small" role="status"></div>
+        <ol id="webResults"></ol>
+      </div>
+      <div data-p="paper-graph" class="pane"></div>
+      <div data-p="info" class="pane active"></div>
+      <div data-p="related" class="pane"></div>
+      <div data-p="refs" class="pane"></div>
+      <div data-p="annots" class="pane"></div>
+      <div data-p="notes" class="pane"></div>
+      <div data-p="words" class="pane"></div>
+      <div data-p="ai" class="pane"></div>
+      <div data-p="tools" class="pane"></div>
+    </div>
+  </aside>
+</div>
+
+<div id="popup" hidden></div>
+<div id="card" hidden></div>
+<div id="dropzone" hidden><div class="drop-keep">PDFをドロップして追加</div><div class="drop-summary">要約だけ残す<small>PDFは保存しません</small></div></div>
+<div id="toasts"></div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<script defer src="/js/katex.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
